@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход — Обувной магазин</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center" style="min-height:100vh;">
+
+<div class="card shadow" style="width: 420px; max-width: 95vw;">
+    <div class="card-header bg-dark text-white text-center py-3">
+        <h4 class="mb-0">
+            <i class="bi bi-shoe me-2"></i>Обувной магазин
+        </h4>
+        <small class="text-muted">Система управления заказами</small>
+    </div>
+    <div class="card-body p-4">
+        <h5 class="card-title text-center mb-4">Вход в систему</h5>
+
+        <!-- Ошибки формы -->
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}
+                {{ error }}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="{{ form.username.id_for_label }}" class="form-label">
+                    <i class="bi bi-person"></i> {{ form.username.label }}
+                </label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                <div class="text-danger small mt-1">{{ form.username.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.password.id_for_label }}" class="form-label">
+                    <i class="bi bi-lock"></i> {{ form.password.label }}
+                </label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                <div class="text-danger small mt-1">{{ form.password.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-dark btn-lg">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Войти
+                </button>
+            </div>
+        </form>
+
+        <hr>
+
+        <!-- Вход как гость (требование задания) -->
+        <div class="d-grid">
+            <a href="{% url 'guest_login' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-person-dash me-1"></i> Войти как гость
+            </a>
+        </div>
+
+        <p class="text-center text-muted small mt-3 mb-0">
+            Гость может просматривать каталог товаров без регистрации
+        </p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

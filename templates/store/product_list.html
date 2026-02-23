@@ -1,0 +1,202 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Товары — Обувной магазин{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2><i class="bi bi-box-seam me-2"></i>Каталог товаров</h2>
+
+    {% if user.can_edit_products %}
+    <a href="{% url 'product_add' %}" class="btn btn-success">
+        <i class="bi bi-plus-lg me-1"></i> Добавить товар
+    </a>
+    {% endif %}
+</div>
+
+<!-- Панель фильтров (для менеджера и администратора) -->
+{% if user.can_filter %}
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <div class="row g-2 align-items-end">
+            <!-- Поиск в реальном времени -->
+            <div class="col-md-4">
+                <label class="form-label small mb-1">
+                    <i class="bi bi-search"></i> Поиск
+                </label>
+                <input type="text" id="searchInput" class="form-control form-control-sm"
+                       placeholder="Наименование, артикул..." value="{{ query }}">
+            </div>
+
+            <!-- Фильтр по поставщику -->
+            <div class="col-md-3">
+                <label class="form-label small mb-1">
+                    <i class="bi bi-truck"></i> Поставщик
+                </label>
+                <select id="supplierFilter" class="form-select form-select-sm">
+                    <option value="">Все поставщики</option>
+                    {% for s in suppliers %}
+                    <option value="{{ s.id }}" {% if selected_supplier == s.id|stringformat:'s' %}selected{% endif %}>
+                        {{ s.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Сортировка по остатку -->
+            <div class="col-md-3">
+                <label class="form-label small mb-1">
+                    <i class="bi bi-sort-numeric-down"></i> Сортировка по остатку
+                </label>
+                <select id="sortSelect" class="form-select form-select-sm">
+                    <option value="" {% if not sort %}selected{% endif %}>По умолчанию</option>
+                    <option value="stock_asc" {% if sort == 'stock_asc' %}selected{% endif %}>↑ Остаток (мало → много)</option>
+                    <option value="stock_desc" {% if sort == 'stock_desc' %}selected{% endif %}>↓ Остаток (много → мало)</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button id="resetFilters" class="btn btn-outline-secondary btn-sm w-100">
+                    <i class="bi bi-x-circle"></i> Сброс
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Легенда подсветки -->
+<div class="d-flex gap-3 mb-2 flex-wrap">
+    <span class="badge discount-badge py-2 px-3">
+        <i class="bi bi-tag-fill me-1"></i> Скидка &gt;15%
+    </span>
+    <span class="badge bg-info text-dark py-2 px-3">
+        <i class="bi bi-archive me-1"></i> Нет на складе
+    </span>
+</div>
+
+<!-- Таблица товаров -->
+<div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle" id="productsTable">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Артикул</th>
+                <th>Наименование</th>
+                <th>Ед. изм.</th>
+                <th>Цена, ₽</th>
+                <th>Скидка, %</th>
+                <th>Остаток</th>
+                <th>Категория</th>
+                <th>Производитель</th>
+                <th>Поставщик</th>
+                {% if user.can_edit_products %}
+                <th class="text-center">Действия</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            {# Класс строки: зелёная при скидке >15%, голубая при нулевом остатке #}
+            <tr class="{{ product.get_row_class }}">
+                <td class="text-muted small">{{ product.id }}</td>
+                <td><code>{{ product.article }}</code></td>
+                <td>
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}"
+                         style="width:40px;height:40px;object-fit:cover;border-radius:4px;" class="me-2">
+                    {% endif %}
+                    {{ product.name }}
+                </td>
+                <td>{{ product.unit }}</td>
+                <td>
+                    {% if product.has_discount %}
+                        {# Зачёркнутая цена красным + итоговая цена рядом #}
+                        <span class="text-danger text-decoration-line-through">{{ product.price }}</span>
+                        <br>
+                        <strong class="text-success">{{ product.get_final_price|floatformat:2 }}</strong>
+                    {% else %}
+                        {{ product.price }}
+                    {% endif %}
+                </td>
+                <td>
+                    {% if product.discount > 0 %}
+                        <span class="badge bg-warning text-dark">{{ product.discount }}%</span>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td>
+                    {% if product.stock == 0 %}
+                        <span class="text-danger fw-bold">0</span>
+                    {% else %}
+                        {{ product.stock }}
+                    {% endif %}
+                </td>
+                <td>{{ product.category }}</td>
+                <td>{{ product.manufacturer }}</td>
+                <td>{{ product.supplier }}</td>
+                {% if user.can_edit_products %}
+                <td class="text-center text-nowrap">
+                    <a href="{% url 'product_edit' product.pk %}"
+                       class="btn btn-sm btn-outline-primary me-1" title="Редактировать">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'product_delete' product.pk %}"
+                       class="btn btn-sm btn-outline-danger" title="Удалить">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="11" class="text-center text-muted py-4">
+                    <i class="bi bi-search me-2"></i>Товары не найдены
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<p class="text-muted small">Найдено товаров: {{ products|length }}</p>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Реальновременный поиск + фильтры без перезагрузки страницы
+let searchTimeout = null;
+
+function applyFilters() {
+    const q = document.getElementById('searchInput')?.value || '';
+    const supplier = document.getElementById('supplierFilter')?.value || '';
+    const sort = document.getElementById('sortSelect')?.value || '';
+
+    const params = new URLSearchParams();
+    if (q) params.set('q', q);
+    if (supplier) params.set('supplier', supplier);
+    if (sort) params.set('sort', sort);
+
+    window.location.href = '?' + params.toString();
+}
+
+// Поиск в реальном времени — с небольшой задержкой (debounce)
+const searchInput = document.getElementById('searchInput');
+if (searchInput) {
+    searchInput.addEventListener('input', function () {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(applyFilters, 400); // 400ms задержка
+    });
+}
+
+// Фильтр и сортировка — сразу при изменении
+document.getElementById('supplierFilter')?.addEventListener('change', applyFilters);
+document.getElementById('sortSelect')?.addEventListener('change', applyFilters);
+
+// Сброс фильтров
+document.getElementById('resetFilters')?.addEventListener('click', function () {
+    window.location.href = '?';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'store/base.html' %}
+
+{% block title %}{{ title }} — Обувной магазин{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-8">
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-{% if is_edit %}pencil{% else %}plus-lg{% endif %} me-2"></i>
+                {{ title }}
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <!-- Артикул (только чтение при редактировании) -->
+                    <div class="col-md-4">
+                        <label class="form-label">{{ form.article.label }}</label>
+                        {{ form.article }}
+                        {% if is_edit %}
+                        <div class="form-text text-muted">Артикул нельзя изменить</div>
+                        {% endif %}
+                        {% if form.article.errors %}
+                        <div class="text-danger small">{{ form.article.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Наименование -->
+                    <div class="col-md-8">
+                        <label class="form-label">{{ form.name.label }}</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                        <div class="text-danger small">{{ form.name.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Ед. изм., Цена, Скидка, Остаток -->
+                    <div class="col-md-3">
+                        <label class="form-label">{{ form.unit.label }}</label>
+                        {{ form.unit }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">{{ form.price.label }}</label>
+                        {{ form.price }}
+                        {% if form.price.errors %}
+                        <div class="text-danger small">{{ form.price.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">{{ form.discount.label }}</label>
+                        {{ form.discount }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">{{ form.stock.label }}</label>
+                        {{ form.stock }}
+                    </div>
+
+                    <!-- Категория, Производитель, Поставщик -->
+                    <div class="col-md-4">
+                        <label class="form-label">{{ form.category.label }}</label>
+                        {{ form.category }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">{{ form.manufacturer.label }}</label>
+                        {{ form.manufacturer }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">{{ form.supplier.label }}</label>
+                        {{ form.supplier }}
+                    </div>
+
+                    <!-- Описание -->
+                    <div class="col-12">
+                        <label class="form-label">{{ form.description.label }}</label>
+                        {{ form.description }}
+                    </div>
+
+                    <!-- Фото товара с превью -->
+                    <div class="col-12">
+                        <label class="form-label">{{ form.image.label }}</label>
+                        <div class="d-flex align-items-start gap-3 flex-wrap">
+                            <div>
+                                {{ form.image }}
+                                {% if form.image.errors %}
+                                <div class="text-danger small">{{ form.image.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <!-- Превью -->
+                            <div id="imagePreviewWrapper">
+                                {% if product and product.image %}
+                                <img id="imagePreview" src="{{ product.image.url }}"
+                                     alt="Текущее фото"
+                                     style="max-height:120px;max-width:120px;object-fit:cover;border-radius:8px;border:1px solid #dee2e6;">
+                                {% else %}
+                                <img id="imagePreview" src="" alt=""
+                                     style="max-height:120px;max-width:120px;object-fit:cover;border-radius:8px;border:1px solid #dee2e6;display:none;">
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-lg me-1"></i>
+                        {% if is_edit %}Сохранить изменения{% else %}Добавить товар{% endif %}
+                    </button>
+                    <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-lg me-1"></i> Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Превью фото при выборе нового файла
+document.querySelector('input[type="file"]')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            const preview = document.getElementById('imagePreview');
+            preview.src = ev.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}

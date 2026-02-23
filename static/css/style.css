@@ -1,0 +1,113 @@
+/* =====================================================
+   ОБУВНОЙ МАГАЗИН — ГЛАВНЫЙ СТИЛЬ
+   Требования задания:
+   - Шрифт: Times New Roman
+   - Строки со скидкой >15%: #2E8B57 (тёмно-зелёный)
+   - Строки без остатка: голубой (Bootstrap table-info)
+   - Зачёркнутая цена у товаров со скидкой
+   ===================================================== */
+
+/* Базовый шрифт Times New Roman */
+body,
+.table,
+.card,
+.form-control,
+.form-select,
+.btn,
+.navbar,
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Times New Roman', Times, serif;
+}
+
+/* ──────────────────────────────────────────────
+   ПОДСВЕТКА СТРОК ТАБЛИЦЫ
+   ────────────────────────────────────────────── */
+
+/* Скидка > 15% — тёмно-зелёный фон (требование: #2E8B57) */
+tr.discount-high,
+tr.discount-high td {
+    background-color: #2E8B57 !important;
+    color: #ffffff !important;
+}
+
+tr.discount-high:hover,
+tr.discount-high:hover td {
+    background-color: #236e45 !important;
+    color: #ffffff !important;
+}
+
+/* Бейдж "Скидка >15%" в легенде */
+.discount-badge {
+    background-color: #2E8B57;
+    color: #fff;
+}
+
+/* Нет на складе — Bootstrap table-info (голубой) уже применяется через класс */
+/* Дополнительно делаем ховер */
+tr.table-info:hover td {
+    background-color: #9ec5d1 !important;
+}
+
+/* ──────────────────────────────────────────────
+   ЗАЧЁРКНУТАЯ ЦЕНА (красным)
+   ────────────────────────────────────────────── */
+.text-decoration-line-through {
+    text-decoration: line-through !important;
+    color: #dc3545 !important;  /* Bootstrap danger = красный */
+}
+
+/* ──────────────────────────────────────────────
+   ТАБЛИЦА
+   ────────────────────────────────────────────── */
+.table {
+    font-size: 0.93rem;
+}
+
+.table thead th {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.table tbody td {
+    vertical-align: middle;
+}
+
+/* ──────────────────────────────────────────────
+   НАВБАР
+   ────────────────────────────────────────────── */
+.navbar-brand {
+    font-size: 1.2rem;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+/* ──────────────────────────────────────────────
+   СТРАНИЦА ВХОДА
+   ────────────────────────────────────────────── */
+.card .card-header h4 {
+    font-size: 1.3rem;
+}
+
+/* ──────────────────────────────────────────────
+   КНОПКИ
+   ────────────────────────────────────────────── */
+.btn {
+    border-radius: 4px;
+}
+
+/* ──────────────────────────────────────────────
+   УТИЛИТЫ
+   ────────────────────────────────────────────── */
+code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.88rem;
+    background: #f0f0f0;
+    padding: 1px 5px;
+    border-radius: 3px;
+}
+
+/* Для тёмных строк (discount-high) — код тоже белый */
+tr.discount-high code {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+}

@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Виртуальное окружение
+.venv/
+
+# Mac
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Переменные окружения
+.env
+
+# Временные файлы
+*.log
+generate_er.py
